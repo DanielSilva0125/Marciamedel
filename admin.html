@@ -365,7 +365,7 @@
         </div>
 
         <div style="display:flex;gap:.8rem;margin-top:2rem;flex-wrap:wrap">
-          <button type="button" class="btn btn--solid" onclick="generarPDF()">Generar PDF</button>
+          <button type="button" class="btn btn--solid" onclick="descargarPDF()">Generar PDF</button>
           <button type="button" class="btn btn--line" onclick="generarYEnviar()">Generar y enviar por correo</button>
         </div>
       </form>
@@ -439,7 +439,7 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script>
 /* ===== Supabase ===== */
 const SUPABASE_URL = "https://buskahfzatxlowafuidi.supabase.co";
@@ -1033,8 +1033,6 @@ function generarYEnviar() {
   window.open("mailto:marciamedelpropiedades@gmail.com?subject=" + subject + "&body=" + body);
 }
 
-// Redirigir el botón "Generar PDF" a descargar
-document.querySelector('[onclick="generarPDF()"]').setAttribute("onclick", "descargarPDF()");
 </script>
 </body>
 </html>
