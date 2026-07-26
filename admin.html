@@ -299,9 +299,14 @@
       <form class="ficha-form" id="fichaForm">
 
         <div class="ficha-section">Datos del propietario</div>
-        <label>Nombre del propietario
-          <input type="text" id="fichaNombre" placeholder="Nombre completo" required>
-        </label>
+        <div class="ficha-row">
+          <label>Nombre del propietario
+            <input type="text" id="fichaNombre" placeholder="Nombre completo" required>
+          </label>
+          <label>RUT
+            <input type="text" id="fichaRut" placeholder="Ej: 12.345.678-9" required>
+          </label>
+        </div>
         <label>Dirección de la propiedad
           <input type="text" id="fichaDireccion" placeholder="Dirección completa" required>
         </label>
@@ -880,14 +885,34 @@ function limpiarFirma() {
   firmaIniciada = false;
 }
 
+/* ===== Cargar logo para PDF ===== */
+let logoBase64 = null;
+(function cargarLogo() {
+  const img = new Image();
+  img.crossOrigin = "anonymous";
+  img.onload = () => {
+    const c = document.createElement("canvas");
+    const maxW = 300;
+    const scale = Math.min(1, maxW / img.width);
+    c.width = Math.round(img.width * scale);
+    c.height = Math.round(img.height * scale);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    logoBase64 = c.toDataURL("image/png");
+  };
+  img.src = "img/Diseño sin título-3.png";
+})();
+
 /* ===== Generar PDF ===== */
 function generarPDF() {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
+  const pw = 210;
   const margin = 20;
-  let y = 20;
+  const contentW = pw - margin * 2;
+  let y = 15;
 
   const nombre = document.getElementById("fichaNombre").value.trim();
+  const rut = document.getElementById("fichaRut").value.trim();
   const direccion = document.getElementById("fichaDireccion").value.trim();
   const m2u = document.getElementById("fichaM2Utiles").value;
   const m2t = document.getElementById("fichaM2Totales").value;
@@ -905,74 +930,114 @@ function generarPDF() {
   const ampliaciones = document.getElementById("fichaAmpliaciones").value.trim();
   const horario = document.getElementById("fichaHorario").value.trim();
   const notas = document.getElementById("fichaNotas").value.trim();
+  const fecha = new Date().toLocaleDateString("es-CL", { day:"2-digit", month:"long", year:"numeric" });
 
   if (!nombre || !direccion) {
     alert("Completa al menos el nombre del propietario y la dirección.");
     return null;
   }
 
-  // Título
-  doc.setFontSize(18);
+  // --- Header con logo ---
+  if (logoBase64) {
+    doc.addImage(logoBase64, "PNG", margin, y, 35, 35);
+  }
+  doc.setFontSize(20);
   doc.setFont(undefined, "bold");
-  doc.text("Ficha de Captación", margin, y);
-  y += 6;
-  doc.setFontSize(10);
+  doc.setTextColor(0, 47, 108);
+  doc.text("Ficha de Captación", margin + 42, y + 14);
+  doc.setFontSize(9);
   doc.setFont(undefined, "normal");
-  doc.setTextColor(100);
-  doc.text("Marcia Medel Propiedades — " + new Date().toLocaleDateString("es-CL"), margin, y);
-  doc.setTextColor(0);
-  y += 4;
+  doc.setTextColor(120);
+  doc.text("Marcia Medel Propiedades — Corredora de Propiedades", margin + 42, y + 21);
+  doc.text("Fecha: " + fecha, margin + 42, y + 27);
+  y += 40;
+
+  // Línea decorativa
+  doc.setDrawColor(0, 47, 108);
+  doc.setLineWidth(0.8);
+  doc.line(margin, y, pw - margin, y);
+  doc.setLineWidth(0.2);
   doc.setDrawColor(200);
-  doc.line(margin, y, 190, y);
   y += 10;
 
+  // --- Helpers ---
+  function checkPage(need) { if (y + need > 270) { doc.addPage(); y = 20; } }
+
   function addSection(title) {
-    y += 4;
-    doc.setFontSize(11);
+    checkPage(15);
+    y += 3;
+    doc.setFillColor(0, 47, 108);
+    doc.rect(margin, y - 4, 3, 12, "F");
+    doc.setFontSize(12);
     doc.setFont(undefined, "bold");
     doc.setTextColor(0, 47, 108);
-    doc.text(title, margin, y);
-    doc.setTextColor(0);
-    y += 7;
+    doc.text(title, margin + 7, y + 4);
+    doc.setTextColor(50);
+    y += 12;
     doc.setFont(undefined, "normal");
     doc.setFontSize(10);
   }
 
   function addField(label, value) {
-    if (y > 270) { doc.addPage(); y = 20; }
+    checkPage(8);
     doc.setFont(undefined, "bold");
-    doc.text(label + ":", margin, y);
+    doc.setTextColor(80);
+    doc.text(label, margin + 4, y);
     doc.setFont(undefined, "normal");
-    doc.text(String(value || "—"), margin + 55, y);
-    y += 6;
+    doc.setTextColor(30);
+    doc.text(String(value || "—"), margin + 58, y);
+    y += 7;
+  }
+
+  function addFieldRow(fields) {
+    checkPage(8);
+    const colW = contentW / fields.length;
+    fields.forEach((f, i) => {
+      const x = margin + 4 + i * colW;
+      doc.setFont(undefined, "bold");
+      doc.setTextColor(80);
+      doc.text(f.label, x, y);
+      doc.setFont(undefined, "normal");
+      doc.setTextColor(30);
+      doc.text(String(f.value || "—"), x + 35, y);
+    });
+    y += 7;
   }
 
   function addLongText(label, value) {
     if (!value) return;
-    if (y > 260) { doc.addPage(); y = 20; }
+    checkPage(14);
     doc.setFont(undefined, "bold");
-    doc.text(label + ":", margin, y);
+    doc.setTextColor(80);
+    doc.text(label + ":", margin + 4, y);
     y += 6;
     doc.setFont(undefined, "normal");
-    const lines = doc.splitTextToSize(value, 170 - margin);
-    doc.text(lines, margin, y);
-    y += lines.length * 5 + 2;
+    doc.setTextColor(30);
+    const lines = doc.splitTextToSize(value, contentW - 8);
+    doc.text(lines, margin + 4, y);
+    y += lines.length * 5 + 3;
   }
 
+  // --- Contenido ---
   addSection("Datos del propietario");
   addField("Propietario", nombre);
+  addField("RUT", rut);
   addField("Dirección", direccion);
 
-  addSection("Características");
-  addField("M² útiles", m2u);
-  addField("M² totales", m2t);
+  addSection("Características de la propiedad");
+  addFieldRow([
+    { label: "M² útiles", value: m2u },
+    { label: "M² totales", value: m2t }
+  ]);
   if (valorRaw > 0) {
     const uf = (valorRaw / VALOR_UF).toFixed(1).replace(".", ",");
     addField("Valor", "$" + formatearCLP(valorRaw) + "  (" + uf + " UF)");
   }
-  addField("Habitaciones", habs);
-  addField("Baños", banos);
-  addField("Estacionamientos", estac);
+  addFieldRow([
+    { label: "Habitaciones", value: habs },
+    { label: "Baños", value: banos },
+    { label: "Estac.", value: estac }
+  ]);
 
   addSection("Equipamiento");
   const equipos = [];
@@ -980,10 +1045,20 @@ function generarPDF() {
   if (ac) equipos.push("Aire acondicionado");
   if (calefaccion) equipos.push("Calefacción central");
   if (termopanel) equipos.push("Termopanel");
-  if (cortinas) equipos.push("Cortinas/Persianas");
+  if (cortinas) equipos.push("Cortinas / Persianas");
   if (alarma) equipos.push("Alarma de seguridad");
-  doc.text(equipos.length ? equipos.join("  ·  ") : "Ninguno indicado", margin, y);
-  y += 8;
+  if (equipos.length) {
+    equipos.forEach(eq => {
+      checkPage(6);
+      doc.setTextColor(30);
+      doc.text("  •  " + eq, margin + 4, y);
+      y += 6;
+    });
+  } else {
+    doc.setTextColor(120);
+    doc.text("Ninguno indicado", margin + 4, y);
+    y += 6;
+  }
 
   if (muebles) {
     addSection("Muebles y enseres");
@@ -991,26 +1066,50 @@ function generarPDF() {
   }
 
   if (ampliaciones) {
-    addLongText("Ampliaciones", ampliaciones);
+    addSection("Ampliaciones / Modificaciones");
+    addLongText("Detalle", ampliaciones);
   }
 
   addSection("Información adicional");
   addField("Horario visitas", horario || "—");
   if (notas) addLongText("Notas", notas);
 
-  // Firma
+  // --- Firma centrada al fondo ---
+  const firmaY = 235;
+  const firmaW = 70;
+  const firmaH = 30;
+  const centroX = pw / 2;
+
+  if (y > firmaY - 10) { doc.addPage(); }
+
   if (firmaIniciada) {
-    if (y > 230) { doc.addPage(); y = 20; }
-    y += 6;
-    addSection("Firma del propietario");
     const firmaImg = firmaCanvas.toDataURL("image/png");
-    doc.addImage(firmaImg, "PNG", margin, y, 80, 35);
-    y += 40;
-    doc.setDrawColor(180);
-    doc.line(margin, y, margin + 80, y);
-    y += 5;
-    doc.setFontSize(8);
-    doc.text(nombre, margin, y);
+    doc.addImage(firmaImg, "PNG", centroX - firmaW / 2, firmaY, firmaW, firmaH);
+  }
+
+  const lineaY = firmaY + firmaH + 3;
+  doc.setDrawColor(150);
+  doc.setLineWidth(0.4);
+  doc.line(centroX - 45, lineaY, centroX + 45, lineaY);
+
+  doc.setFontSize(9);
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(30);
+  doc.text(nombre, centroX, lineaY + 6, { align: "center" });
+  doc.setFont(undefined, "normal");
+  doc.setTextColor(100);
+  doc.text("RUT: " + (rut || "—"), centroX, lineaY + 11, { align: "center" });
+  doc.setFontSize(8);
+  doc.text("Propietario / Firmante", centroX, lineaY + 16, { align: "center" });
+
+  // --- Footer ---
+  const totalPages = doc.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    doc.setFontSize(7);
+    doc.setTextColor(160);
+    doc.text("Marcia Medel Propiedades · +56 9 8291 8298 · marciamedelpropiedades@gmail.com", centroX, 290, { align: "center" });
+    doc.text("Página " + i + " de " + totalPages, pw - margin, 290, { align: "right" });
   }
 
   return doc;
