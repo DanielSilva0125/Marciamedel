@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — Marcia Medel Propiedades</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --pink: #F2EAE0;
+    --pink-soft: #FAF6EF;
+    --pink-deep: #E2D3BE;
+    --navy: #002F6C;
+    --navy-ink: #001F49;
+    --navy-soft: rgba(0,47,108,.10);
+    --navy-line: rgba(0,47,108,.18);
+    --white: #FFFFFF;
+    --red: #c0392b;
+    --green: #27ae60;
+    --font-display: "Inter", sans-serif;
+    --font-body: "Inter", sans-serif;
+    --radius: 14px;
+    --ease: cubic-bezier(0.22,1,0.36,1);
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { font-family:var(--font-body); background:var(--pink); color:var(--navy); line-height:1.6; -webkit-font-smoothing:antialiased; }
+  h1,h2,h3 { font-family:var(--font-display); font-weight:400; }
+  img { max-width:100%; display:block; }
+
+  /* Login */
+  .login-wrap {
+    min-height:100vh; display:grid; place-items:center; padding:2rem;
+  }
+  .login-box {
+    background:var(--white); border:1px solid var(--navy-line); border-radius:var(--radius);
+    padding:3rem 2.5rem; width:100%; max-width:380px; text-align:center;
+  }
+  .login-box h1 { font-size:1.6rem; margin-bottom:.5rem; }
+  .login-box p { font-size:.9rem; opacity:.7; margin-bottom:2rem; }
+  .login-box input {
+    width:100%; padding:.85rem 1rem; border:1.5px solid var(--navy-line); border-radius:10px;
+    font-family:var(--font-body); font-size:1rem; background:var(--pink-soft); color:var(--navy);
+    margin-bottom:1rem;
+  }
+  .login-box input:focus { outline:none; border-color:var(--navy); }
+  .login-error { color:var(--red); font-size:.85rem; margin-bottom:1rem; display:none; }
+
+  /* Shared button */
+  .btn {
+    display:inline-block; padding:.8rem 1.8rem; border-radius:999px; font-size:.95rem;
+    font-weight:500; letter-spacing:.04em; border:1.5px solid var(--navy); cursor:pointer;
+    font-family:var(--font-body); transition:transform .3s var(--ease), background .3s, color .3s;
+  }
+  .btn--solid { background:var(--navy); color:var(--pink); }
+  .btn--solid:hover { transform:translateY(-2px); }
+  .btn--line { background:transparent; color:var(--navy); }
+  .btn--line:hover { background:var(--navy); color:var(--pink); }
+  .btn--danger { border-color:var(--red); color:var(--red); background:transparent; }
+  .btn--danger:hover { background:var(--red); color:var(--white); }
+  .btn--sm { padding:.5rem 1.2rem; font-size:.82rem; }
+
+  /* Admin panel */
+  .admin { display:none; }
+  .admin.is-active { display:block; }
+
+  .admin-header {
+    display:flex; align-items:center; justify-content:space-between; gap:1rem;
+    padding:1.1rem clamp(1.25rem,5vw,5rem); border-bottom:1px solid var(--navy-line);
+    background:var(--pink); position:sticky; top:0; z-index:50;
+  }
+  .admin-header h2 { font-size:1.2rem; }
+  .admin-header-actions { display:flex; gap:.8rem; align-items:center; }
+
+  .admin-body { padding:2rem clamp(1.25rem,5vw,5rem); max-width:1200px; margin:0 auto; }
+
+  /* Stats */
+  .admin-stats { display:flex; gap:1.5rem; margin-bottom:2.5rem; flex-wrap:wrap; }
+  .admin-stat {
+    background:var(--white); border:1px solid var(--navy-line); border-radius:var(--radius);
+    padding:1.2rem 1.6rem; flex:1; min-width:140px;
+  }
+  .admin-stat b { font-family:var(--font-display); font-size:2rem; display:block; line-height:1.1; }
+  .admin-stat span { font-size:.78rem; opacity:.7; text-transform:uppercase; letter-spacing:.12em; }
+
+  /* Toolbar */
+  .toolbar { display:flex; justify-content:space-between; align-items:center; margin-bottom:1.5rem; flex-wrap:wrap; gap:1rem; }
+  .toolbar h3 { font-size:1.4rem; }
+
+  /* Table */
+  .prop-table { width:100%; border-collapse:collapse; }
+  .prop-table th {
+    text-align:left; font-size:.72rem; font-weight:600; letter-spacing:.14em;
+    text-transform:uppercase; padding:.8rem 1rem; border-bottom:2px solid var(--navy-line);
+    opacity:.7;
+  }
+  .prop-table td { padding:.9rem 1rem; border-bottom:1px solid var(--navy-soft); vertical-align:middle; }
+  .prop-table tr:hover td { background:rgba(0,47,108,.03); }
+  .prop-table .thumb {
+    width:80px; height:60px; border-radius:8px; object-fit:cover;
+    background:var(--pink-deep); border:1px solid var(--navy-soft);
+  }
+  .prop-table .badge {
+    display:inline-block; padding:.2rem .7rem; border-radius:999px; font-size:.7rem;
+    font-weight:600; letter-spacing:.1em; text-transform:uppercase;
+  }
+  .badge--venta { background:var(--pink-deep); color:var(--navy); }
+  .badge--arriendo { background:var(--navy); color:var(--pink); }
+  .prop-actions { display:flex; gap:.5rem; }
+
+  /* Modal */
+  .modal-overlay {
+    position:fixed; inset:0; background:rgba(0,31,73,.4); z-index:100;
+    display:none; place-items:center; padding:1.5rem;
+  }
+  .modal-overlay.is-open { display:grid; }
+  .modal {
+    background:var(--white); border-radius:var(--radius); padding:2rem 2.2rem;
+    width:100%; max-width:520px; max-height:90vh; overflow-y:auto;
+    box-shadow:0 24px 60px -20px rgba(0,47,108,.35);
+  }
+  .modal h3 { font-size:1.3rem; margin-bottom:1.5rem; }
+  .modal label {
+    display:grid; gap:.35rem; font-size:.78rem; font-weight:600;
+    letter-spacing:.12em; text-transform:uppercase; margin-bottom:1rem;
+  }
+  .modal input, .modal select, .modal textarea {
+    font-family:var(--font-body); font-size:.95rem; padding:.75rem .9rem;
+    border:1.5px solid var(--navy-line); border-radius:10px;
+    background:var(--pink-soft); color:var(--navy); width:100%;
+  }
+  .modal input:focus, .modal select:focus, .modal textarea:focus { outline:none; border-color:var(--navy); }
+  .modal select { appearance:none; cursor:pointer; }
+  .modal-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .modal-actions { display:flex; gap:.8rem; justify-content:flex-end; margin-top:1.5rem; }
+
+  .img-preview {
+    width:100%; height:160px; border-radius:10px; object-fit:cover;
+    background:var(--pink-deep); border:1px solid var(--navy-line);
+    margin-top:.5rem; display:none;
+  }
+
+  .galeria-preview {
+    display:flex; gap:12px; flex-wrap:wrap; margin-top:.5rem; padding:.8rem;
+    background:var(--pink-soft); border-radius:10px; border:1px solid var(--navy-line);
+    min-height:50px;
+  }
+  .galeria-preview:empty { display:none; }
+  .galeria-item {
+    position:relative; display:flex; flex-direction:column; align-items:center; gap:4px;
+    cursor:grab; user-select:none;
+  }
+  .galeria-item.is-dragging { opacity:.4; }
+  .galeria-item.drag-over img { border-color:var(--navy) !important; box-shadow:0 0 0 3px rgba(0,47,108,.2); }
+  .galeria-item img {
+    width:90px; height:68px; border-radius:8px; object-fit:cover;
+    pointer-events:none; transition:box-shadow .2s, border-color .2s;
+  }
+  .galeria-item .portada-label {
+    font-size:.65rem; font-weight:700; color:var(--navy); letter-spacing:.08em;
+  }
+  .galeria-item .foto-btn--del {
+    position:absolute; top:-6px; right:-6px;
+    width:22px; height:22px; border-radius:50%; border:none;
+    background:var(--red); color:#fff; cursor:pointer; font-size:.7rem;
+    display:grid; place-items:center; opacity:0; transition:opacity .2s;
+  }
+  .galeria-item:hover .foto-btn--del { opacity:1; }
+
+  /* Admin tabs */
+  .admin-tabs {
+    display:flex; gap:0; border-bottom:2px solid var(--navy-line); margin-bottom:2rem;
+  }
+  .admin-tab {
+    padding:.8rem 1.5rem; font-size:.9rem; font-weight:500; cursor:pointer;
+    border:none; background:none; color:var(--navy); opacity:.5;
+    border-bottom:2px solid transparent; margin-bottom:-2px;
+    font-family:var(--font-body); transition:opacity .2s, border-color .2s;
+  }
+  .admin-tab.is-active { opacity:1; border-bottom-color:var(--navy); }
+  .admin-tab:hover { opacity:.8; }
+  .tab-content { display:none; }
+  .tab-content.is-active { display:block; }
+
+  /* Ficha de captación */
+  .ficha-form { max-width:700px; }
+  .ficha-form label {
+    display:grid; gap:.35rem; font-size:.78rem; font-weight:600;
+    letter-spacing:.12em; text-transform:uppercase; margin-bottom:1rem;
+  }
+  .ficha-form input, .ficha-form select, .ficha-form textarea {
+    font-family:var(--font-body); font-size:.95rem; padding:.75rem .9rem;
+    border:1.5px solid var(--navy-line); border-radius:10px;
+    background:var(--pink-soft); color:var(--navy); width:100%;
+  }
+  .ficha-form input:focus, .ficha-form textarea:focus { outline:none; border-color:var(--navy); }
+  .ficha-row { display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  .ficha-row3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:1rem; }
+  .ficha-section {
+    font-size:.82rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+    margin:2rem 0 1rem; padding-bottom:.5rem; border-bottom:1px solid var(--navy-line);
+    opacity:.7;
+  }
+  .ficha-check {
+    display:flex; align-items:center; gap:.6rem; margin-bottom:.8rem; font-size:.95rem;
+  }
+  .ficha-check input[type="checkbox"] {
+    width:20px; height:20px; accent-color:var(--navy); cursor:pointer;
+  }
+  .ficha-check label { margin:0; font-size:.95rem; font-weight:400; letter-spacing:0; text-transform:none; cursor:pointer; }
+
+  /* Firma */
+  .firma-wrap {
+    border:1.5px solid var(--navy-line); border-radius:10px; background:var(--white);
+    padding:1rem; margin-top:.5rem;
+  }
+  .firma-canvas {
+    width:100%; height:180px; display:block; cursor:crosshair;
+    border-radius:6px; background:var(--white);
+  }
+  .firma-actions { display:flex; gap:.8rem; margin-top:.6rem; }
+
+  /* Responsive */
+  @media (max-width:720px) {
+    .prop-table th:nth-child(4), .prop-table td:nth-child(4),
+    .prop-table th:nth-child(5), .prop-table td:nth-child(5) { display:none; }
+    .modal-row { grid-template-columns:1fr; }
+    .ficha-row, .ficha-row3 { grid-template-columns:1fr; }
+    .prop-actions { flex-direction:column; }
+  }
+  @media (max-width:520px) {
+    .prop-table th:nth-child(3), .prop-table td:nth-child(3) { display:none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ===== LOGIN ===== -->
+<div class="login-wrap" id="loginView">
+  <div class="login-box">
+    <img src="img/Diseño sin título-3.png" alt="Marcia Medel" style="width:100px;margin:0 auto 1.5rem">
+    <h1>Panel de Administración</h1>
+    <p>Ingresa tus credenciales para acceder</p>
+    <div class="login-error" id="loginError">Usuario o contraseña incorrectos</div>
+    <input type="text" id="loginUser" placeholder="Usuario" autofocus>
+    <input type="password" id="loginPass" placeholder="Contraseña">
+    <button class="btn btn--solid" style="width:100%" onclick="intentarLogin()">Iniciar sesión</button>
+  </div>
+</div>
+
+<!-- ===== PANEL ADMIN ===== -->
+<div class="admin" id="adminView">
+
+  <header class="admin-header">
+    <h2>Panel de Administración</h2>
+    <div class="admin-header-actions">
+      <a href="index.html" class="btn btn--line btn--sm">Ver sitio</a>
+      <button class="btn btn--sm btn--line" onclick="cerrarSesion()">Salir</button>
+    </div>
+  </header>
+
+  <div class="admin-body">
+    <div class="admin-stats" id="adminStats"></div>
+
+    <div class="admin-tabs">
+      <button class="admin-tab is-active" data-tab="propiedades">Propiedades</button>
+      <button class="admin-tab" data-tab="ficha">Ficha de Captación</button>
+    </div>
+
+    <!-- Tab: Propiedades -->
+    <div class="tab-content is-active" id="tab-propiedades">
+      <div class="toolbar">
+        <h3>Propiedades</h3>
+        <button class="btn btn--solid" onclick="abrirModal()">+ Nueva propiedad</button>
+      </div>
+
+      <table class="prop-table">
+        <thead>
+          <tr>
+            <th>Foto</th>
+            <th>Propiedad</th>
+            <th>Tipo</th>
+            <th>Precio</th>
+            <th>Detalles</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="propTableBody"></tbody>
+      </table>
+    </div>
+
+    <!-- Tab: Ficha de Captación -->
+    <div class="tab-content" id="tab-ficha">
+      <div class="toolbar">
+        <h3>Ficha de Captación / Inventario Técnico</h3>
+      </div>
+
+      <form class="ficha-form" id="fichaForm">
+
+        <div class="ficha-section">Datos del propietario</div>
+        <label>Nombre del propietario
+          <input type="text" id="fichaNombre" placeholder="Nombre completo" required>
+        </label>
+        <label>Dirección de la propiedad
+          <input type="text" id="fichaDireccion" placeholder="Dirección completa" required>
+        </label>
+
+        <div class="ficha-section">Características de la propiedad</div>
+        <div class="ficha-row">
+          <label>M² útiles
+            <input type="number" id="fichaM2Utiles" min="0" placeholder="Ej: 80">
+          </label>
+          <label>M² totales
+            <input type="number" id="fichaM2Totales" min="0" placeholder="Ej: 120">
+          </label>
+        </div>
+        <label>Valor de la propiedad (CLP)
+          <input type="text" id="fichaValor" placeholder="Ej: 150.000.000" inputmode="numeric">
+          <span id="fichaValorUF" style="font-size:.75rem;opacity:.7;text-transform:none;letter-spacing:0;font-weight:400;margin-top:2px"></span>
+        </label>
+        <div class="ficha-row3">
+          <label>Habitaciones
+            <input type="number" id="fichaHabitaciones" min="0" value="3">
+          </label>
+          <label>Baños
+            <input type="number" id="fichaBanos" min="0" value="2">
+          </label>
+          <label>Estacionamientos
+            <input type="number" id="fichaEstac" min="0" value="1">
+          </label>
+        </div>
+
+        <div class="ficha-section">Equipamiento</div>
+        <div class="ficha-check"><input type="checkbox" id="fichaCalefont"><label for="fichaCalefont">Calefont</label></div>
+        <div class="ficha-check"><input type="checkbox" id="fichaAC"><label for="fichaAC">Aire acondicionado</label></div>
+        <div class="ficha-check"><input type="checkbox" id="fichaCalefaccion"><label for="fichaCalefaccion">Calefacción central</label></div>
+        <div class="ficha-check"><input type="checkbox" id="fichaTermopanel"><label for="fichaTermopanel">Termopanel</label></div>
+        <div class="ficha-check"><input type="checkbox" id="fichaCortinas"><label for="fichaCortinas">Cortinas / Persianas</label></div>
+        <div class="ficha-check"><input type="checkbox" id="fichaAlarma"><label for="fichaAlarma">Alarma de seguridad</label></div>
+
+        <div class="ficha-section">Muebles y enseres</div>
+        <label>
+          <span style="font-size:.75rem;opacity:.7;text-transform:none;letter-spacing:0;font-weight:400">Detalla muebles o electrodomésticos que se dejan (horno, refrigerador, etc.)</span>
+          <textarea id="fichaMuebles" rows="3" placeholder="Ej: Se deja horno empotrado, campana, refrigerador..."></textarea>
+        </label>
+
+        <div class="ficha-section">Otros</div>
+        <label>Ampliaciones / modificaciones
+          <textarea id="fichaAmpliaciones" rows="2" placeholder="Ej: Cierre de terraza, ampliación de cocina..."></textarea>
+        </label>
+        <label>Horario ideal de visitas
+          <input type="text" id="fichaHorario" placeholder="Ej: Lunes a viernes de 10:00 a 18:00">
+        </label>
+        <label>Notas adicionales
+          <textarea id="fichaNotas" rows="3" placeholder="Cualquier observación relevante..."></textarea>
+        </label>
+
+        <div class="ficha-section">Firma del propietario</div>
+        <div class="firma-wrap">
+          <canvas class="firma-canvas" id="firmaCanvas"></canvas>
+          <div class="firma-actions">
+            <button type="button" class="btn btn--line btn--sm" onclick="limpiarFirma()">Limpiar firma</button>
+          </div>
+        </div>
+
+        <div style="display:flex;gap:.8rem;margin-top:2rem;flex-wrap:wrap">
+          <button type="button" class="btn btn--solid" onclick="generarPDF()">Generar PDF</button>
+          <button type="button" class="btn btn--line" onclick="generarYEnviar()">Generar y enviar por correo</button>
+        </div>
+      </form>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== MODAL ===== -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <h3 id="modalTitle">Nueva propiedad</h3>
+    <form id="propForm">
+      <input type="hidden" id="propId">
+
+      <label>Título
+        <input type="text" id="propTitulo" placeholder="Ej: Casa con jardín en Ñuñoa" required>
+      </label>
+
+      <div class="modal-row">
+        <label>Tipo
+          <select id="propTipo" required>
+            <option value="venta">Venta</option>
+            <option value="arriendo">Arriendo</option>
+          </select>
+        </label>
+        <label>Precio (CLP)
+          <input type="text" id="propPrecio" placeholder="Ej: 150.000.000" required inputmode="numeric">
+          <span id="precioUF" style="font-size:.75rem;opacity:.7;text-transform:none;letter-spacing:0;font-weight:400;margin-top:2px"></span>
+        </label>
+      </div>
+
+      <label>Ubicación
+        <input type="text" id="propUbicacion" placeholder="Ej: Ñuñoa, Santiago" required>
+      </label>
+
+      <div class="modal-row">
+        <label>Dormitorios
+          <input type="number" id="propDorms" min="0" value="3" required>
+        </label>
+        <label>Baños
+          <input type="number" id="propBanos" min="0" value="2" required>
+        </label>
+      </div>
+
+      <label>Superficie (m²)
+        <input type="number" id="propM2" min="1" value="100" required>
+      </label>
+
+      <label>Descripción
+        <textarea id="propDesc" rows="3" placeholder="Descripción de la propiedad..." style="font-family:var(--font-body);font-size:.95rem;padding:.75rem .9rem;border:1.5px solid var(--navy-line);border-radius:10px;background:var(--pink-soft);color:var(--navy);width:100%;resize:vertical"></textarea>
+      </label>
+
+      <label>Imagen principal
+        <input type="file" id="propImgFile" accept="image/*" style="padding:.5rem;font-size:.85rem">
+        <img class="img-preview" id="imgPreview" alt="Preview">
+      </label>
+
+      <label>Fotos de la galería
+        <span style="font-size:.75rem;opacity:.7;text-transform:none;letter-spacing:0;font-weight:400">Sube varias fotos. La primera será la portada.</span>
+        <input type="file" id="propGaleriaFiles" accept="image/*" multiple style="padding:.5rem;font-size:.85rem">
+      </label>
+      <div id="galeriaPreview" class="galeria-preview"></div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn--line btn--sm" onclick="cerrarModal()">Cancelar</button>
+        <button type="submit" class="btn btn--solid btn--sm">Guardar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.2/jspdf.umd.min.js"></script>
+<script>
+/* ===== Supabase ===== */
+const SUPABASE_URL = "https://buskahfzatxlowafuidi.supabase.co";
+const SUPABASE_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJ1c2thaGZ6YXR4bG93YWZ1aWRpIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODUwMTU2NjMsImV4cCI6MjEwMDU5MTY2M30.scpUnxw_6yJAyNgyq2FyER-itC7h1Oi6ze6FQwA7TaU";
+const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+const STORAGE_URL = SUPABASE_URL + "/storage/v1/object/public/fotos/";
+
+/* ===== Configuración ===== */
+const ADMIN_USER = "marcia";
+const ADMIN_PASS = "marcia2026";
+
+/* ===== Estado ===== */
+let propiedades = [];
+
+/* ===== Login ===== */
+function intentarLogin() {
+  const user = document.getElementById("loginUser").value.trim().toLowerCase();
+  const pass = document.getElementById("loginPass").value;
+  if (user === ADMIN_USER && pass === ADMIN_PASS) {
+    sessionStorage.setItem("mm_admin", "1");
+    mostrarAdmin();
+  } else {
+    document.getElementById("loginError").style.display = "block";
+    document.getElementById("loginPass").value = "";
+    document.getElementById("loginPass").focus();
+  }
+}
+
+document.getElementById("loginUser").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") document.getElementById("loginPass").focus();
+});
+document.getElementById("loginPass").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") intentarLogin();
+});
+
+function cerrarSesion() {
+  sessionStorage.removeItem("mm_admin");
+  window.location.href = "index.html";
+}
+
+function mostrarAdmin() {
+  document.getElementById("loginView").style.display = "none";
+  document.getElementById("adminView").classList.add("is-active");
+  cargarPropiedades();
+}
+
+if (sessionStorage.getItem("mm_admin") === "1") {
+  mostrarAdmin();
+}
+
+/* ===== Propiedades (Supabase) ===== */
+async function cargarPropiedades() {
+  const { data, error } = await sb
+    .from("propiedades")
+    .select("*")
+    .order("created_at", { ascending: false });
+
+  if (!error && data) {
+    propiedades = data;
+  } else {
+    propiedades = [];
+  }
+  renderTabla();
+  renderStats();
+}
+
+/* ===== Render tabla ===== */
+function renderTabla() {
+  const tbody = document.getElementById("propTableBody");
+  if (!propiedades.length) {
+    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:3rem;opacity:.6">No hay propiedades. Agrega la primera.</td></tr>';
+    return;
+  }
+  tbody.innerHTML = propiedades.map(p => `
+    <tr>
+      <td><img class="thumb" src="${p.img}" alt="${p.titulo}" loading="lazy"></td>
+      <td>
+        <strong style="display:block;font-size:.95rem">${p.titulo}</strong>
+        <span style="font-size:.82rem;opacity:.7">${p.ubicacion}</span>
+      </td>
+      <td><span class="badge badge--${p.tipo}">${p.tipo === "arriendo" ? "Arriendo" : "Venta"}</span></td>
+      <td style="font-family:var(--font-display);font-size:1.05rem">$${formatearCLP(p.precio)}</td>
+      <td style="font-size:.85rem">${p.dorms}d · ${p.banos}b · ${p.m2}m²</td>
+      <td>
+        <div class="prop-actions">
+          <button class="btn btn--line btn--sm" onclick="editarProp(${p.id})">Editar</button>
+          <button class="btn btn--danger btn--sm" onclick="eliminarProp(${p.id})">Eliminar</button>
+        </div>
+      </td>
+    </tr>
+  `).join("");
+}
+
+function renderStats() {
+  const total = propiedades.length;
+  const ventas = propiedades.filter(p => p.tipo === "venta").length;
+  const arriendos = propiedades.filter(p => p.tipo === "arriendo").length;
+  document.getElementById("adminStats").innerHTML = `
+    <div class="admin-stat"><b>${total}</b><span>Total</span></div>
+    <div class="admin-stat"><b>${ventas}</b><span>En venta</span></div>
+    <div class="admin-stat"><b>${arriendos}</b><span>En arriendo</span></div>
+  `;
+}
+
+/* ===== Subir imagen a Supabase Storage ===== */
+async function subirImagen(blob, nombre) {
+  const { data, error } = await sb.storage
+    .from("fotos")
+    .upload(nombre, blob, { contentType: "image/jpeg", upsert: true });
+  if (error) { console.error("Error subiendo imagen:", error); return null; }
+  return STORAGE_URL + data.path;
+}
+
+/* Convertir dataURL a Blob */
+function dataURLtoBlob(dataURL) {
+  const parts = dataURL.split(",");
+  const mime = parts[0].match(/:(.*?);/)[1];
+  const raw = atob(parts[1]);
+  const arr = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) arr[i] = raw.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+
+/* ===== Modal ===== */
+let imgPreviewSrc = "";
+let galeriaPreviewSrcs = [];
+let imgFile = null;
+let galeriaFiles = [];
+
+function abrirModal(id) {
+  imgPreviewSrc = "";
+  galeriaPreviewSrcs = [];
+  imgFile = null;
+  galeriaFiles = [];
+  const modal = document.getElementById("modalOverlay");
+  const form = document.getElementById("propForm");
+  form.reset();
+  document.getElementById("imgPreview").style.display = "none";
+  document.getElementById("galeriaPreview").innerHTML = "";
+
+  if (id) {
+    const p = propiedades.find(x => x.id === id);
+    if (!p) return;
+    document.getElementById("modalTitle").textContent = "Editar propiedad";
+    document.getElementById("propId").value = p.id;
+    document.getElementById("propTitulo").value = p.titulo;
+    document.getElementById("propTipo").value = p.tipo;
+    document.getElementById("propPrecio").value = formatearCLP(p.precio);
+    const ufVal = (p.precio / VALOR_UF).toFixed(1).replace(".", ",");
+    precioUFSpan.textContent = "≈ " + ufVal + " UF";
+    document.getElementById("propUbicacion").value = p.ubicacion;
+    document.getElementById("propDorms").value = p.dorms;
+    document.getElementById("propBanos").value = p.banos;
+    document.getElementById("propM2").value = p.m2;
+    document.getElementById("propDesc").value = p.descripcion || "";
+    imgPreviewSrc = p.img || "";
+    if (p.img) {
+      document.getElementById("imgPreview").src = p.img;
+      document.getElementById("imgPreview").style.display = "block";
+    }
+    if (p.galeria && p.galeria.length) {
+      galeriaPreviewSrcs = p.galeria.map(url => ({ url, isNew: false }));
+      renderGaleriaPreview();
+    }
+  } else {
+    document.getElementById("modalTitle").textContent = "Nueva propiedad";
+    document.getElementById("propId").value = "";
+  }
+
+  modal.classList.add("is-open");
+}
+
+function renderGaleriaPreview() {
+  const container = document.getElementById("galeriaPreview");
+  const total = galeriaPreviewSrcs.length;
+  if (!total) { container.innerHTML = ""; return; }
+  container.innerHTML = galeriaPreviewSrcs.map((item, i) => `
+    <div class="galeria-item" draggable="true" data-idx="${i}">
+      <img src="${item.url || item.preview}" style="border:${i === 0 ? '2px solid var(--navy)' : '1px solid var(--navy-line)'}">
+      ${i === 0 ? '<span class="portada-label">PORTADA</span>' : '<span style="height:.65rem"></span>'}
+      <button type="button" class="foto-btn--del" onclick="quitarFotoGaleria(${i})" title="Eliminar">&times;</button>
+    </div>
+  `).join("");
+
+  let dragIdx = null;
+  container.querySelectorAll(".galeria-item").forEach(item => {
+    item.addEventListener("dragstart", (e) => {
+      dragIdx = Number(item.dataset.idx);
+      item.classList.add("is-dragging");
+      e.dataTransfer.effectAllowed = "move";
+    });
+    item.addEventListener("dragend", () => {
+      item.classList.remove("is-dragging");
+      container.querySelectorAll(".galeria-item").forEach(el => el.classList.remove("drag-over"));
+      dragIdx = null;
+    });
+    item.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      e.dataTransfer.dropEffect = "move";
+      item.classList.add("drag-over");
+    });
+    item.addEventListener("dragleave", () => {
+      item.classList.remove("drag-over");
+    });
+    item.addEventListener("drop", (e) => {
+      e.preventDefault();
+      item.classList.remove("drag-over");
+      const dropIdx = Number(item.dataset.idx);
+      if (dragIdx === null || dragIdx === dropIdx) return;
+      const moved = galeriaPreviewSrcs.splice(dragIdx, 1)[0];
+      galeriaPreviewSrcs.splice(dropIdx, 0, moved);
+      renderGaleriaPreview();
+    });
+  });
+}
+
+function quitarFotoGaleria(i) {
+  galeriaPreviewSrcs.splice(i, 1);
+  renderGaleriaPreview();
+}
+
+function cerrarModal() {
+  document.getElementById("modalOverlay").classList.remove("is-open");
+}
+
+document.getElementById("modalOverlay").addEventListener("click", (e) => {
+  if (e.target === e.currentTarget) cerrarModal();
+});
+
+/* Redimensionar imagen manteniendo proporción original */
+function encuadrarImagen(file, maxW) {
+  return new Promise((resolve) => {
+    maxW = maxW || 1200;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const scale = Math.min(1, maxW / img.width);
+        const dw = Math.round(img.width * scale);
+        const dh = Math.round(img.height * scale);
+        const canvas = document.createElement("canvas");
+        canvas.width = dw; canvas.height = dh;
+        canvas.getContext("2d").drawImage(img, 0, 0, dw, dh);
+        canvas.toBlob((blob) => {
+          const preview = URL.createObjectURL(blob);
+          resolve({ blob, preview });
+        }, "image/jpeg", 0.85);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+/* ===== Formato precio CLP + UF ===== */
+const VALOR_UF = 41000;
+const precioInput = document.getElementById("propPrecio");
+const precioUFSpan = document.getElementById("precioUF");
+
+function formatearCLP(num) {
+  return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+}
+
+function parsearCLP(str) {
+  return Number(str.replace(/\./g, "").replace(/[^0-9]/g, ""));
+}
+
+precioInput.addEventListener("input", () => {
+  const raw = parsearCLP(precioInput.value);
+  if (raw > 0) {
+    precioInput.value = formatearCLP(raw);
+    const uf = (raw / VALOR_UF).toFixed(1).replace(".", ",");
+    precioUFSpan.textContent = "≈ " + uf + " UF";
+  } else {
+    precioInput.value = "";
+    precioUFSpan.textContent = "";
+  }
+});
+
+/* Preview de imagen principal */
+document.getElementById("propImgFile").addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  const { blob, preview } = await encuadrarImagen(file, 900);
+  imgFile = blob;
+  imgPreviewSrc = preview;
+  document.getElementById("imgPreview").src = preview;
+  document.getElementById("imgPreview").style.display = "block";
+});
+
+/* Fotos de galería */
+document.getElementById("propGaleriaFiles").addEventListener("change", async (e) => {
+  const files = Array.from(e.target.files);
+  for (const file of files) {
+    const { blob, preview } = await encuadrarImagen(file, 900);
+    galeriaPreviewSrcs.push({ preview, blob, isNew: true });
+  }
+  renderGaleriaPreview();
+});
+
+/* ===== Guardar propiedad ===== */
+document.getElementById("propForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const submitBtn = e.target.querySelector('[type="submit"]');
+  submitBtn.textContent = "Guardando...";
+  submitBtn.disabled = true;
+
+  try {
+    const idVal = document.getElementById("propId").value;
+    const ts = Date.now();
+
+    // Subir imagen principal si es nueva
+    let imgUrl = imgPreviewSrc;
+    if (imgFile) {
+      const nombre = "prop_" + ts + "_main.jpg";
+      const url = await subirImagen(imgFile, nombre);
+      if (url) imgUrl = url;
+    }
+
+    // Subir fotos nuevas de galería
+    const galeriaUrls = [];
+    for (let i = 0; i < galeriaPreviewSrcs.length; i++) {
+      const item = galeriaPreviewSrcs[i];
+      if (item.isNew && item.blob) {
+        const nombre = "prop_" + ts + "_gal_" + i + ".jpg";
+        const url = await subirImagen(item.blob, nombre);
+        galeriaUrls.push(url || item.preview);
+      } else {
+        galeriaUrls.push(item.url);
+      }
+    }
+
+    if (!imgUrl && galeriaUrls.length) imgUrl = galeriaUrls[0];
+
+    const data = {
+      titulo: document.getElementById("propTitulo").value.trim(),
+      tipo: document.getElementById("propTipo").value,
+      precio: parsearCLP(document.getElementById("propPrecio").value),
+      ubicacion: document.getElementById("propUbicacion").value.trim(),
+      dorms: Number(document.getElementById("propDorms").value),
+      banos: Number(document.getElementById("propBanos").value),
+      m2: Number(document.getElementById("propM2").value),
+      descripcion: document.getElementById("propDesc").value.trim(),
+      img: imgUrl || "",
+      galeria: galeriaUrls,
+    };
+
+    if (idVal) {
+      await sb.from("propiedades").update(data).eq("id", Number(idVal));
+    } else {
+      await sb.from("propiedades").insert(data);
+    }
+
+    await cargarPropiedades();
+    cerrarModal();
+  } catch (err) {
+    console.error("Error guardando:", err);
+  } finally {
+    submitBtn.textContent = "Guardar";
+    submitBtn.disabled = false;
+  }
+});
+
+/* ===== Editar / Eliminar ===== */
+function editarProp(id) {
+  abrirModal(id);
+}
+
+async function eliminarProp(id) {
+  const p = propiedades.find(x => x.id === id);
+  if (!p) return;
+  if (!confirm('¿Eliminar "' + p.titulo + '"?')) return;
+  await sb.from("propiedades").delete().eq("id", id);
+  await cargarPropiedades();
+}
+
+/* ===== Tabs ===== */
+document.querySelectorAll(".admin-tab").forEach(tab => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll(".admin-tab").forEach(t => t.classList.remove("is-active"));
+    document.querySelectorAll(".tab-content").forEach(c => c.classList.remove("is-active"));
+    tab.classList.add("is-active");
+    document.getElementById("tab-" + tab.dataset.tab).classList.add("is-active");
+    if (tab.dataset.tab === "ficha") initFirma();
+  });
+});
+
+/* ===== Ficha: formato precio ===== */
+const fichaValorInput = document.getElementById("fichaValor");
+const fichaValorUF = document.getElementById("fichaValorUF");
+
+fichaValorInput.addEventListener("input", () => {
+  const raw = parsearCLP(fichaValorInput.value);
+  if (raw > 0) {
+    fichaValorInput.value = formatearCLP(raw);
+    const uf = (raw / VALOR_UF).toFixed(1).replace(".", ",");
+    fichaValorUF.textContent = "≈ " + uf + " UF";
+  } else {
+    fichaValorInput.value = "";
+    fichaValorUF.textContent = "";
+  }
+});
+
+/* ===== Firma digital ===== */
+const firmaCanvas = document.getElementById("firmaCanvas");
+const firmaCtx = firmaCanvas.getContext("2d");
+let firmando = false;
+let firmaIniciada = false;
+
+function initFirma() {
+  const rect = firmaCanvas.parentElement.getBoundingClientRect();
+  firmaCanvas.width = rect.width - 32;
+  firmaCanvas.height = 180;
+  firmaCtx.strokeStyle = "#001F49";
+  firmaCtx.lineWidth = 2;
+  firmaCtx.lineCap = "round";
+  firmaCtx.lineJoin = "round";
+}
+
+function getPos(e) {
+  const rect = firmaCanvas.getBoundingClientRect();
+  const t = e.touches ? e.touches[0] : e;
+  return { x: t.clientX - rect.left, y: t.clientY - rect.top };
+}
+
+firmaCanvas.addEventListener("mousedown", (e) => { firmando = true; firmaIniciada = true; firmaCtx.beginPath(); const p = getPos(e); firmaCtx.moveTo(p.x, p.y); });
+firmaCanvas.addEventListener("mousemove", (e) => { if (!firmando) return; const p = getPos(e); firmaCtx.lineTo(p.x, p.y); firmaCtx.stroke(); });
+firmaCanvas.addEventListener("mouseup", () => { firmando = false; });
+firmaCanvas.addEventListener("mouseleave", () => { firmando = false; });
+
+firmaCanvas.addEventListener("touchstart", (e) => { e.preventDefault(); firmando = true; firmaIniciada = true; firmaCtx.beginPath(); const p = getPos(e); firmaCtx.moveTo(p.x, p.y); }, { passive: false });
+firmaCanvas.addEventListener("touchmove", (e) => { e.preventDefault(); if (!firmando) return; const p = getPos(e); firmaCtx.lineTo(p.x, p.y); firmaCtx.stroke(); }, { passive: false });
+firmaCanvas.addEventListener("touchend", () => { firmando = false; });
+
+function limpiarFirma() {
+  firmaCtx.clearRect(0, 0, firmaCanvas.width, firmaCanvas.height);
+  firmaIniciada = false;
+}
+
+/* ===== Generar PDF ===== */
+function generarPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const margin = 20;
+  let y = 20;
+
+  const nombre = document.getElementById("fichaNombre").value.trim();
+  const direccion = document.getElementById("fichaDireccion").value.trim();
+  const m2u = document.getElementById("fichaM2Utiles").value;
+  const m2t = document.getElementById("fichaM2Totales").value;
+  const valorRaw = parsearCLP(document.getElementById("fichaValor").value);
+  const habs = document.getElementById("fichaHabitaciones").value;
+  const banos = document.getElementById("fichaBanos").value;
+  const estac = document.getElementById("fichaEstac").value;
+  const calefont = document.getElementById("fichaCalefont").checked;
+  const ac = document.getElementById("fichaAC").checked;
+  const calefaccion = document.getElementById("fichaCalefaccion").checked;
+  const termopanel = document.getElementById("fichaTermopanel").checked;
+  const cortinas = document.getElementById("fichaCortinas").checked;
+  const alarma = document.getElementById("fichaAlarma").checked;
+  const muebles = document.getElementById("fichaMuebles").value.trim();
+  const ampliaciones = document.getElementById("fichaAmpliaciones").value.trim();
+  const horario = document.getElementById("fichaHorario").value.trim();
+  const notas = document.getElementById("fichaNotas").value.trim();
+
+  if (!nombre || !direccion) {
+    alert("Completa al menos el nombre del propietario y la dirección.");
+    return null;
+  }
+
+  // Título
+  doc.setFontSize(18);
+  doc.setFont(undefined, "bold");
+  doc.text("Ficha de Captación", margin, y);
+  y += 6;
+  doc.setFontSize(10);
+  doc.setFont(undefined, "normal");
+  doc.setTextColor(100);
+  doc.text("Marcia Medel Propiedades — " + new Date().toLocaleDateString("es-CL"), margin, y);
+  doc.setTextColor(0);
+  y += 4;
+  doc.setDrawColor(200);
+  doc.line(margin, y, 190, y);
+  y += 10;
+
+  function addSection(title) {
+    y += 4;
+    doc.setFontSize(11);
+    doc.setFont(undefined, "bold");
+    doc.setTextColor(0, 47, 108);
+    doc.text(title, margin, y);
+    doc.setTextColor(0);
+    y += 7;
+    doc.setFont(undefined, "normal");
+    doc.setFontSize(10);
+  }
+
+  function addField(label, value) {
+    if (y > 270) { doc.addPage(); y = 20; }
+    doc.setFont(undefined, "bold");
+    doc.text(label + ":", margin, y);
+    doc.setFont(undefined, "normal");
+    doc.text(String(value || "—"), margin + 55, y);
+    y += 6;
+  }
+
+  function addLongText(label, value) {
+    if (!value) return;
+    if (y > 260) { doc.addPage(); y = 20; }
+    doc.setFont(undefined, "bold");
+    doc.text(label + ":", margin, y);
+    y += 6;
+    doc.setFont(undefined, "normal");
+    const lines = doc.splitTextToSize(value, 170 - margin);
+    doc.text(lines, margin, y);
+    y += lines.length * 5 + 2;
+  }
+
+  addSection("Datos del propietario");
+  addField("Propietario", nombre);
+  addField("Dirección", direccion);
+
+  addSection("Características");
+  addField("M² útiles", m2u);
+  addField("M² totales", m2t);
+  if (valorRaw > 0) {
+    const uf = (valorRaw / VALOR_UF).toFixed(1).replace(".", ",");
+    addField("Valor", "$" + formatearCLP(valorRaw) + "  (" + uf + " UF)");
+  }
+  addField("Habitaciones", habs);
+  addField("Baños", banos);
+  addField("Estacionamientos", estac);
+
+  addSection("Equipamiento");
+  const equipos = [];
+  if (calefont) equipos.push("Calefont");
+  if (ac) equipos.push("Aire acondicionado");
+  if (calefaccion) equipos.push("Calefacción central");
+  if (termopanel) equipos.push("Termopanel");
+  if (cortinas) equipos.push("Cortinas/Persianas");
+  if (alarma) equipos.push("Alarma de seguridad");
+  doc.text(equipos.length ? equipos.join("  ·  ") : "Ninguno indicado", margin, y);
+  y += 8;
+
+  if (muebles) {
+    addSection("Muebles y enseres");
+    addLongText("Detalle", muebles);
+  }
+
+  if (ampliaciones) {
+    addLongText("Ampliaciones", ampliaciones);
+  }
+
+  addSection("Información adicional");
+  addField("Horario visitas", horario || "—");
+  if (notas) addLongText("Notas", notas);
+
+  // Firma
+  if (firmaIniciada) {
+    if (y > 230) { doc.addPage(); y = 20; }
+    y += 6;
+    addSection("Firma del propietario");
+    const firmaImg = firmaCanvas.toDataURL("image/png");
+    doc.addImage(firmaImg, "PNG", margin, y, 80, 35);
+    y += 40;
+    doc.setDrawColor(180);
+    doc.line(margin, y, margin + 80, y);
+    y += 5;
+    doc.setFontSize(8);
+    doc.text(nombre, margin, y);
+  }
+
+  return doc;
+}
+
+function descargarPDF() {
+  const doc = generarPDF();
+  if (!doc) return;
+  const nombre = document.getElementById("fichaNombre").value.trim().replace(/\s+/g, "_");
+  doc.save("Ficha_" + nombre + ".pdf");
+}
+
+function generarYEnviar() {
+  const doc = generarPDF();
+  if (!doc) return;
+  const nombre = document.getElementById("fichaNombre").value.trim().replace(/\s+/g, "_");
+  doc.save("Ficha_" + nombre + ".pdf");
+  const subject = encodeURIComponent("Ficha de Captación — " + document.getElementById("fichaNombre").value.trim());
+  const body = encodeURIComponent("Adjunto la ficha de captación de la propiedad en " + document.getElementById("fichaDireccion").value.trim() + ".\n\nSaludos,\nMarcia Medel Propiedades");
+  window.open("mailto:marciamedelpropiedades@gmail.com?subject=" + subject + "&body=" + body);
+}
+
+// Redirigir el botón "Generar PDF" a descargar
+document.querySelector('[onclick="generarPDF()"]').setAttribute("onclick", "descargarPDF()");
+</script>
+</body>
+</html>

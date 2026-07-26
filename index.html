@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Marcia Medel Propiedades — Corredora de Propiedades</title>
+<meta name="description" content="Marcia Medel, corredora de propiedades en Santiago de Chile. Venta y arriendo de casas y departamentos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<!-- Navbar principal -->
+<div class="topbar">
+  <a href="#">
+    <img class="brand__mark" src="img/Diseño sin título-3.png" alt="Marcia Medel Propiedades">
+  </a>
+  <button class="nav-toggle" id="topbarToggle" aria-label="Menú" aria-expanded="false">
+    <span></span><span></span>
+  </button>
+  <nav class="nav topbar__nav" id="topbarNav">
+    <a href="#propiedades">Propiedades</a>
+    <a href="#servicios">Servicios</a>
+    <a href="#sobre-mi">Sobre mí</a>
+    <a href="#contacto" class="nav__cta">Contactar</a>
+  </nav>
+</div>
+
+<!-- Navbar flotante (aparece al bajar) -->
+<div class="header-wrap">
+  <header class="header">
+    <button class="nav-toggle" id="floatToggle" aria-label="Menú" aria-expanded="false">
+      <span></span><span></span>
+    </button>
+    <nav class="nav float__nav" id="floatNav">
+      <a href="#propiedades">Propiedades</a>
+      <a href="#servicios">Servicios</a>
+      <a href="#sobre-mi">Sobre mí</a>
+      <a href="#contacto" class="nav__cta">Contactar</a>
+    </nav>
+  </header>
+</div>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero__inner">
+    <p class="hero__eyebrow reveal">Corredora de Propiedades</p>
+    <h1 class="hero__title reveal d-1">
+      <span>Encuentra tu</span>
+      <span>próximo hogar</span>
+    </h1>
+    <p class="hero__sub reveal d-2">Asesoría personalizada en venta y arriendo de propiedades en Santiago. Te acompaño en cada paso para que tomes la mejor decisión.</p>
+    <div class="hero__actions reveal d-3">
+      <a href="#propiedades" class="btn btn--solid">Ver propiedades</a>
+      <a href="#contacto" class="btn btn--line">Agendar visita</a>
+    </div>
+  </div>
+  <svg class="hero__house" viewBox="0 0 420 380" fill="none" stroke="currentColor" stroke-width="1.2">
+    <path d="M30 200L210 50l180 150"/>
+    <path d="M70 180v160h110v-100h60v100h110V180"/>
+    <rect x="170" y="280" width="80" height="60" rx="4"/>
+  </svg>
+</section>
+
+<!-- Propiedades -->
+<section class="section" id="propiedades">
+  <div class="section__head reveal">
+    <p class="section__eyebrow">Propiedades</p>
+    <h2 class="section__title">Propiedades destacadas</h2>
+  </div>
+  <div class="filters reveal d-1">
+    <button class="filter is-active" data-filter="todas">Todas</button>
+    <button class="filter" data-filter="venta">Venta</button>
+    <button class="filter" data-filter="arriendo">Arriendo</button>
+  </div>
+  <div class="grid" id="propGrid"></div>
+</section>
+
+<!-- Servicios -->
+<section class="section section--navy" id="servicios">
+  <div class="section__head reveal">
+    <p class="section__eyebrow">Servicios</p>
+    <h2 class="section__title">¿Cómo te puedo ayudar?</h2>
+  </div>
+  <div class="services">
+    <div class="service reveal d-1">
+      <span class="service__num">01</span>
+      <h3>Venta de propiedades</h3>
+      <p>Publico y gestiono la venta de tu propiedad con fotografía profesional, avalúo y asesoría legal completa.</p>
+    </div>
+    <div class="service reveal d-2">
+      <span class="service__num">02</span>
+      <h3>Arriendo</h3>
+      <p>Te ayudo a encontrar el arriendo ideal o a arrendar tu propiedad con contratos seguros y respaldo.</p>
+    </div>
+    <div class="service reveal d-3">
+      <span class="service__num">03</span>
+      <h3>Asesoría inmobiliaria</h3>
+      <p>Orientación personalizada para comprar, vender o invertir. Evaluación de mercado y acompañamiento en todo el proceso.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Sobre mí -->
+<section class="section" id="sobre-mi">
+  <div class="about">
+    <figure class="about__media reveal">
+      <div class="about__photo">
+        <img src="img/marcia.jpg" alt="Marcia Medel — Corredora de Propiedades">
+      </div>
+      <figcaption>Marcia Medel · Santiago, Chile</figcaption>
+    </figure>
+    <div class="about__body reveal d-2">
+      <h2 class="section__title">Sobre mí</h2>
+      <p>Soy Marcia Medel, corredora de propiedades con más de 3 años de experiencia en el mercado inmobiliario de Santiago.</p>
+      <p>Mi compromiso es entregar un servicio cercano, transparente y profesional, acompañándote en cada etapa del proceso.</p>
+      <ul class="about__list">
+        <li>Corredora de propiedades certificada</li>
+        <li>Especialista en Santiago oriente y centro</li>
+        <li>Asesoría legal y financiera incluida</li>
+        <li>Atención personalizada de inicio a fin</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- Contacto -->
+<section class="section contact" id="contacto">
+  <div class="contact__info reveal">
+    <h2 class="section__title">Conversemos</h2>
+    <p>¿Buscas comprar, vender o arrendar? Escríbeme y te respondo a la brevedad.</p>
+    <ul class="contact__list">
+      <li>
+        <span class="contact__label">Teléfono</span>
+        <a href="tel:+56982918298">+56 9 8291 8298</a>
+      </li>
+      <li>
+        <span class="contact__label">Email</span>
+        <a href="mailto:marciamedelpropiedades@gmail.com">marciamedelpropiedades@gmail.com</a>
+      </li>
+      <li>
+        <span class="contact__label">Ubicación</span>
+        <span style="font-family:var(--font-display);font-size:1.2rem">Santiago, Chile</span>
+      </li>
+    </ul>
+  </div>
+  <form class="contact__form reveal d-2" id="contactForm">
+    <label>Nombre <input type="text" placeholder="Tu nombre" required></label>
+    <label>Email <input type="email" placeholder="tu@email.com" required></label>
+    <label>Teléfono <input type="tel" placeholder="+56 9 ..." ></label>
+    <label>Mensaje <textarea rows="4" placeholder="Cuéntame qué buscas..." required></textarea></label>
+    <button type="submit" class="btn btn--solid">Enviar mensaje</button>
+    <p class="contact__ok" id="formOk" hidden>Mensaje enviado. Te contactaré pronto.</p>
+  </form>
+</section>
+
+<!-- Footer -->
+<footer class="footer">
+  <div class="footer__brand">
+    <span style="font-family:var(--font-display);font-size:1.1rem;letter-spacing:0.15em;text-transform:uppercase">Marcia Medel</span>
+    <span style="font-size:0.7rem;opacity:0.6;letter-spacing:0.2em;text-transform:uppercase">Corredora de Propiedades</span>
+  </div>
+  <nav class="footer__nav">
+    <a href="#propiedades">Propiedades</a>
+    <a href="#servicios">Servicios</a>
+    <a href="#sobre-mi">Sobre mí</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+  <p class="footer__copy">&copy; 2026 Marcia Medel Propiedades · Santiago, Chile · <a href="admin.html" style="opacity:0.5;text-decoration:none">Administrar</a></p>
+</footer>
+
+<!-- Modal detalle propiedad -->
+<div class="prop-modal__overlay" id="propModal" onclick="if(event.target===this)cerrarDetalle()">
+  <div class="prop-modal">
+    <button class="prop-modal__close" onclick="cerrarDetalle()">&times;</button>
+
+    <div class="prop-modal__gallery">
+      <img class="prop-modal__img" id="modalImg" src="" alt="Propiedad">
+      <button class="prop-modal__arrow prop-modal__arrow--prev" id="modalPrev" onclick="fotoAnterior()">&#8249;</button>
+      <button class="prop-modal__arrow prop-modal__arrow--next" id="modalNext" onclick="fotoSiguiente()">&#8250;</button>
+      <span class="prop-modal__counter" id="modalCounter">1 / 3</span>
+      <span class="prop-modal__badge" id="modalBadge">Venta</span>
+    </div>
+
+    <div class="prop-modal__thumbs" id="modalThumbs"></div>
+
+    <div class="prop-modal__body">
+      <span class="prop-modal__precio" id="modalPrecio"></span>
+      <h3 class="prop-modal__titulo" id="modalTitulo"></h3>
+      <span class="prop-modal__ubicacion" id="modalUbicacion"></span>
+      <div class="prop-modal__specs">
+        <span id="modalDorms"></span>
+        <span id="modalBanos"></span>
+        <span id="modalM2"></span>
+      </div>
+      <p class="prop-modal__desc" id="modalDesc"></p>
+      <a href="https://wa.me/56982918298?text=Hola%2C%20me%20interesa%20una%20propiedad" target="_blank" rel="noopener" class="btn btn--solid" style="margin-top:1rem;text-decoration:none;text-align:center">Consultar por WhatsApp</a>
+    </div>
+  </div>
+</div>
+
+<!-- WhatsApp flotante -->
+<a href="https://wa.me/56982918298?text=Hola%2C%20me%20interesan%20sus%20servicios" target="_blank" rel="noopener" class="whatsapp-float" aria-label="Contactar por WhatsApp">
+  <svg viewBox="0 0 32 32" fill="#fff" width="28" height="28"><path d="M16.004 2.667A13.26 13.26 0 0 0 2.667 15.89a13.16 13.16 0 0 0 1.795 6.655L2.667 29.333l7.02-1.84A13.28 13.28 0 0 0 16.004 29.2 13.27 13.27 0 0 0 29.333 15.89 13.27 13.27 0 0 0 16.004 2.667zm0 24.27a11.01 11.01 0 0 1-5.616-1.536l-.403-.24-4.178 1.096 1.115-4.074-.263-.418a10.9 10.9 0 0 1-1.688-5.875 11.02 11.02 0 0 1 11.033-10.96 11.02 11.02 0 0 1 11.033 10.96 11.02 11.02 0 0 1-11.033 10.96zm6.044-8.21c-.332-.166-1.963-.968-2.268-1.079-.305-.11-.527-.166-.749.167-.222.332-.86 1.08-1.054 1.3-.194.222-.388.25-.72.083-.332-.166-1.4-.516-2.668-1.645-.986-.878-1.652-1.963-1.846-2.295-.194-.332-.02-.512.146-.677.15-.149.332-.388.499-.582.166-.194.222-.332.332-.555.111-.222.056-.416-.028-.582-.083-.166-.749-1.806-1.026-2.473-.27-.648-.545-.56-.749-.571l-.638-.011a1.224 1.224 0 0 0-.888.416c-.305.332-1.165 1.14-1.165 2.778s1.193 3.222 1.359 3.444c.166.222 2.347 3.584 5.688 5.025.795.343 1.415.548 1.899.702.798.253 1.524.218 2.098.132.64-.096 1.963-.803 2.24-1.578.277-.776.277-1.44.194-1.578-.083-.139-.305-.222-.638-.388z"/></svg>
+</a>
+
+<style>
+.whatsapp-float {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  z-index: 90;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #25D366;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 20px -4px rgba(37, 211, 102, 0.5);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s, opacity 0.3s;
+}
+.whatsapp-float:hover {
+  transform: scale(1.1);
+  box-shadow: 0 10px 28px -4px rgba(37, 211, 102, 0.6);
+}
+.whatsapp-float.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+</style>
+
+<script>
+// Ocultar WhatsApp al llegar al footer
+const wspBtn = document.querySelector('.whatsapp-float');
+const footerEl = document.querySelector('.footer');
+if (wspBtn && footerEl) {
+  window.addEventListener('scroll', () => {
+    const footerTop = footerEl.getBoundingClientRect().top;
+    wspBtn.classList.toggle('is-hidden', footerTop < window.innerHeight);
+  }, { passive: true });
+}
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
