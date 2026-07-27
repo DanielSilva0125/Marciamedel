@@ -11,12 +11,6 @@ try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY); } catch(e) 
 /* ===== Datos de propiedades ===== */
 let PROPIEDADES = [];
 
-/* ===== Propiedades por defecto (mientras la BD esté vacía) ===== */
-const PROPIEDADES_DEFAULT = [
-  { id:0, tipo:"venta", precio:512500000, titulo:"Casa mediterránea con jardín", ubicacion:"Ñuñoa, Santiago", descripcion:"Hermosa casa mediterránea con amplios espacios, jardín trasero y estacionamiento para 2 autos.", dorms:4, banos:3, m2:180, img:"https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=70", galeria:["https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=70","https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=70"] },
-  { id:0, tipo:"venta", precio:364900000, titulo:"Departamento con vista despejada", ubicacion:"Providencia, Santiago", descripcion:"Departamento en piso alto con vista panorámica. Living-comedor amplio, cocina equipada y terraza.", dorms:3, banos:2, m2:110, img:"https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=70", galeria:["https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=70"] },
-  { id:0, tipo:"arriendo", precio:750000, titulo:"Departamento luminoso y central", ubicacion:"Las Condes, Santiago", descripcion:"Departamento luminoso y completamente amoblado, ideal para profesionales.", dorms:2, banos:2, m2:78, img:"https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=70", galeria:["https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=70"] },
-];
 
 /* ===== Animaciones de aparición al hacer scroll ===== */
 const observer = new IntersectionObserver(
@@ -97,14 +91,10 @@ async function cargarPropiedades() {
         .order("created_at", { ascending: false });
       if (!error && data && data.length) {
         PROPIEDADES = data;
-      } else {
-        PROPIEDADES = PROPIEDADES_DEFAULT;
       }
     } catch (e) {
-      PROPIEDADES = PROPIEDADES_DEFAULT;
+      // sin propiedades
     }
-  } else {
-    PROPIEDADES = PROPIEDADES_DEFAULT;
   }
   renderPropiedades();
 }

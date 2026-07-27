@@ -266,6 +266,7 @@
     <div class="admin-tabs">
       <button class="admin-tab is-active" data-tab="propiedades">Propiedades</button>
       <button class="admin-tab" data-tab="ficha">Ficha de Captación</button>
+      <button class="admin-tab" data-tab="contrato">Contrato de Exclusividad</button>
     </div>
 
     <!-- Tab: Propiedades -->
@@ -307,9 +308,16 @@
             <input type="text" id="fichaRut" placeholder="Ej: 12.345.678-9" required>
           </label>
         </div>
-        <label>Dirección de la propiedad
-          <input type="text" id="fichaDireccion" placeholder="Dirección completa" required>
-        </label>
+        <div class="ficha-row">
+          <label>Dirección de la propiedad
+            <input type="text" id="fichaDireccion" placeholder="Ej: Av. Los Toros 1234" required>
+          </label>
+          <label>Comuna
+            <select id="fichaComuna" class="comuna-select" required>
+              <option value="">Seleccionar comuna</option>
+            </select>
+          </label>
+        </div>
 
         <div class="ficha-section">Características de la propiedad</div>
         <div class="ficha-row">
@@ -376,6 +384,62 @@
       </form>
     </div>
 
+    <!-- Tab: Contrato de Exclusividad -->
+    <div class="tab-content" id="tab-contrato">
+      <div class="toolbar">
+        <h3>Contrato de Exclusividad</h3>
+      </div>
+
+      <form class="ficha-form" id="contratoForm">
+
+        <div class="ficha-section">Datos del propietario</div>
+        <div class="ficha-row">
+          <label>Nombre del propietario
+            <input type="text" id="contratoNombre" placeholder="Nombre completo" required>
+          </label>
+          <label>RUT del propietario
+            <input type="text" id="contratoRut" placeholder="Ej: 12.345.678-9" required>
+          </label>
+        </div>
+
+        <div class="ficha-section">Datos de la propiedad</div>
+        <div class="ficha-row">
+          <label>Dirección de la propiedad
+            <input type="text" id="contratoDireccion" placeholder="Ej: Av. Los Toros 1234" required>
+          </label>
+          <label>Comuna
+            <select id="contratoComuna" class="comuna-select" required>
+              <option value="">Seleccionar comuna</option>
+            </select>
+          </label>
+        </div>
+        <label>Precio de venta (CLP)
+          <input type="text" id="contratoPrecio" placeholder="Ej: 150.000.000" inputmode="numeric" required>
+          <span id="contratoPrecioUF" style="font-size:.75rem;opacity:.7;text-transform:none;letter-spacing:0;font-weight:400;margin-top:2px"></span>
+        </label>
+
+        <div class="ficha-section">Condiciones de corretaje</div>
+        <div class="ficha-row">
+          <label>Comisión de corretaje (%)
+            <input type="number" id="contratoComision" min="0" max="100" step="0.1" value="2" required>
+          </label>
+          <label>¿Comisión con IVA?
+            <select id="contratoIVA">
+              <option value="con">Con IVA (+ 19%)</option>
+              <option value="sin">Sin IVA</option>
+            </select>
+          </label>
+        </div>
+        <label>Duración de exclusividad (meses)
+          <input type="number" id="contratoDuracion" min="1" max="36" value="3" required>
+        </label>
+
+        <div style="display:flex;gap:.8rem;margin-top:2rem;flex-wrap:wrap">
+          <button type="button" class="btn btn--solid" onclick="descargarContratoPDF()">Generar PDF</button>
+        </div>
+      </form>
+    </div>
+
   </div>
 </div>
 
@@ -403,9 +467,16 @@
         </label>
       </div>
 
-      <label>Ubicación
-        <input type="text" id="propUbicacion" placeholder="Ej: Ñuñoa, Santiago" required>
-      </label>
+      <div class="modal-row">
+        <label>Dirección
+          <input type="text" id="propDireccion" placeholder="Ej: Av. Los Toros 1234" required>
+        </label>
+        <label>Comuna
+          <select id="propComuna" class="comuna-select" required>
+            <option value="">Seleccionar comuna</option>
+          </select>
+        </label>
+      </div>
 
       <div class="modal-row">
         <label>Dormitorios
@@ -595,7 +666,16 @@ function abrirModal(id) {
     document.getElementById("propPrecio").value = formatearCLP(p.precio);
     const ufVal = (p.precio / VALOR_UF).toFixed(1).replace(".", ",");
     precioUFSpan.textContent = "≈ " + ufVal + " UF";
-    document.getElementById("propUbicacion").value = p.ubicacion;
+    // Separar ubicación en dirección y comuna
+    const ubParts = (p.ubicacion || "").split(",").map(s => s.trim());
+    document.getElementById("propDireccion").value = ubParts[0] || "";
+    const comunaVal = ubParts[1] || "";
+    const comunaSel = document.getElementById("propComuna");
+    comunaSel.value = comunaVal;
+    if (!comunaSel.value && comunaVal) {
+      // Si no matchea exacto, dejar vacío
+      comunaSel.value = "";
+    }
     document.getElementById("propDorms").value = p.dorms;
     document.getElementById("propBanos").value = p.banos;
     document.getElementById("propM2").value = p.m2;
@@ -784,7 +864,7 @@ document.getElementById("propForm").addEventListener("submit", async (e) => {
       titulo: document.getElementById("propTitulo").value.trim(),
       tipo: document.getElementById("propTipo").value,
       precio: parsearCLP(document.getElementById("propPrecio").value),
-      ubicacion: document.getElementById("propUbicacion").value.trim(),
+      ubicacion: document.getElementById("propDireccion").value.trim() + ", " + document.getElementById("propComuna").value,
       dorms: Number(document.getElementById("propDorms").value),
       banos: Number(document.getElementById("propBanos").value),
       m2: Number(document.getElementById("propM2").value),
@@ -913,7 +993,8 @@ function generarPDF() {
 
   const nombre = document.getElementById("fichaNombre").value.trim();
   const rut = document.getElementById("fichaRut").value.trim();
-  const direccion = document.getElementById("fichaDireccion").value.trim();
+  const fichaComuna = document.getElementById("fichaComuna").value;
+  const direccion = document.getElementById("fichaDireccion").value.trim() + (fichaComuna ? ", " + fichaComuna : "");
   const m2u = document.getElementById("fichaM2Utiles").value;
   const m2t = document.getElementById("fichaM2Totales").value;
   const valorRaw = parsearCLP(document.getElementById("fichaValor").value);
@@ -1130,6 +1211,246 @@ function generarYEnviar() {
   const subject = encodeURIComponent("Ficha de Captación — " + document.getElementById("fichaNombre").value.trim());
   const body = encodeURIComponent("Adjunto la ficha de captación de la propiedad en " + document.getElementById("fichaDireccion").value.trim() + ".\n\nSaludos,\nMarcia Medel Propiedades");
   window.open("mailto:marciamedelpropiedades@gmail.com?subject=" + subject + "&body=" + body);
+}
+
+/* ===== Comunas de Santiago ===== */
+const COMUNAS_FRECUENTES = ["Puente Alto", "La Florida", "Pirque", "Macul"];
+const COMUNAS_SANTIAGO = [
+  "Cerrillos","Cerro Navia","Conchalí","El Bosque","Estación Central",
+  "Huechuraba","Independencia","La Cisterna","La Granja","La Pintana",
+  "La Reina","Las Condes","Lo Barnechea","Lo Espejo","Lo Prado",
+  "Maipú","Ñuñoa","Pedro Aguirre Cerda","Peñalolén","Providencia",
+  "Pudahuel","Quilicura","Quinta Normal","Recoleta","Renca",
+  "San Bernardo","San Joaquín","San José de Maipo","San Miguel",
+  "San Ramón","Santiago","Vitacura","Buin","Calera de Tango",
+  "Colina","Lampa","Padre Hurtado","Peñaflor","Talagante",
+  "El Monte","Isla de Maipo","Melipilla","Paine","Til Til"
+];
+
+function poblarComunas() {
+  document.querySelectorAll(".comuna-select").forEach(select => {
+    const current = select.innerHTML;
+    if (select.options.length > 1) return;
+    let html = '<option value="">Seleccionar comuna</option>';
+    html += '<optgroup label="Frecuentes">';
+    COMUNAS_FRECUENTES.forEach(c => { html += '<option value="' + c + '">' + c + '</option>'; });
+    html += '</optgroup>';
+    html += '<optgroup label="Todas las comunas">';
+    COMUNAS_SANTIAGO.forEach(c => { html += '<option value="' + c + '">' + c + '</option>'; });
+    html += '</optgroup>';
+    select.innerHTML = html;
+  });
+}
+poblarComunas();
+
+/* ===== Formato RUT chileno ===== */
+function formatRut(input) {
+  let val = input.value.replace(/[^0-9kK]/g, "");
+  if (!val) { input.value = ""; return; }
+  let dv = val.slice(-1).toUpperCase();
+  let cuerpo = val.slice(0, -1);
+  if (!cuerpo) { input.value = val; return; }
+  cuerpo = cuerpo.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+  input.value = cuerpo + "-" + dv;
+}
+
+document.getElementById("contratoRut").addEventListener("input", function() { formatRut(this); });
+document.getElementById("fichaRut").addEventListener("input", function() { formatRut(this); });
+
+/* ===== Contrato: formato precio ===== */
+const contratoPrecioInput = document.getElementById("contratoPrecio");
+const contratoPrecioUF = document.getElementById("contratoPrecioUF");
+
+contratoPrecioInput.addEventListener("input", () => {
+  const raw = parsearCLP(contratoPrecioInput.value);
+  if (raw > 0) {
+    contratoPrecioInput.value = formatearCLP(raw);
+    const uf = (raw / VALOR_UF).toFixed(1).replace(".", ",");
+    contratoPrecioUF.textContent = "\u2248 " + uf + " UF";
+  } else {
+    contratoPrecioInput.value = "";
+    contratoPrecioUF.textContent = "";
+  }
+});
+
+/* ===== Generar contrato de exclusividad PDF ===== */
+function generarContratoPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const pw = 210;
+  const margin = 25;
+  const contentW = pw - margin * 2;
+  let y = 15;
+
+  const nombre = document.getElementById("contratoNombre").value.trim();
+  const rut = document.getElementById("contratoRut").value.trim();
+  const ubicacion = document.getElementById("contratoDireccion").value.trim() + ", " + document.getElementById("contratoComuna").value;
+  const precioRaw = parsearCLP(document.getElementById("contratoPrecio").value);
+  const comision = document.getElementById("contratoComision").value;
+  const conIVA = document.getElementById("contratoIVA").value === "con";
+  const duracion = document.getElementById("contratoDuracion").value;
+  const fecha = new Date();
+  const fechaStr = fecha.toLocaleDateString("es-CL", { day: "2-digit", month: "long", year: "numeric" });
+
+  if (!nombre || !rut || !ubicacion || !precioRaw) {
+    alert("Completa todos los campos obligatorios.");
+    return null;
+  }
+
+  const precioFmt = "$" + formatearCLP(precioRaw);
+  const ufFmt = (precioRaw / VALOR_UF).toFixed(1).replace(".", ",") + " UF";
+  const comisionTxt = comision + "%" + (conIVA ? " + IVA" : " (exento de IVA)");
+
+  // --- Header con logo ---
+  if (logoBase64) {
+    doc.addImage(logoBase64, "PNG", pw / 2 - 17, y, 35, 35);
+  }
+  y += 40;
+  doc.setFontSize(18);
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(0, 47, 108);
+  doc.text("CONTRATO DE EXCLUSIVIDAD", pw / 2, y, { align: "center" });
+  y += 7;
+  doc.setFontSize(10);
+  doc.setFont(undefined, "normal");
+  doc.setTextColor(120);
+  doc.text("Corretaje de Propiedades", pw / 2, y, { align: "center" });
+  y += 10;
+
+  // Línea decorativa
+  doc.setDrawColor(0, 47, 108);
+  doc.setLineWidth(0.8);
+  doc.line(margin, y, pw - margin, y);
+  y += 12;
+
+  // --- Helpers ---
+  function checkPage(need) { if (y + need > 265) { doc.addPage(); y = 25; } }
+
+  function addParagraph(text) {
+    doc.setFontSize(10);
+    doc.setFont(undefined, "normal");
+    doc.setTextColor(40);
+    const lines = doc.splitTextToSize(text, contentW);
+    checkPage(lines.length * 5 + 4);
+    doc.text(lines, margin, y, { lineHeightFactor: 1.5 });
+    y += lines.length * 5 + 4;
+  }
+
+  function addClausula(num, titulo, texto) {
+    checkPage(20);
+    y += 2;
+    doc.setFontSize(11);
+    doc.setFont(undefined, "bold");
+    doc.setTextColor(0, 47, 108);
+    doc.text("CL\u00C1USULA " + num + ": " + titulo, margin, y);
+    y += 7;
+    addParagraph(texto);
+  }
+
+  // --- Fecha y lugar ---
+  doc.setFontSize(10);
+  doc.setTextColor(60);
+  doc.text("En Santiago de Chile, a " + fechaStr + ", entre:", margin, y);
+  y += 10;
+
+  // --- Partes ---
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(40);
+  doc.text("CORREDOR:", margin, y);
+  doc.setFont(undefined, "normal");
+  y += 6;
+  doc.text("Marcia Ester Medel Manriquez, RUT 13.488.564-5, en adelante \"el Corredor\".", margin, y);
+  y += 10;
+
+  doc.setFont(undefined, "bold");
+  doc.text("PROPIETARIO:", margin, y);
+  doc.setFont(undefined, "normal");
+  y += 6;
+  const propLines = doc.splitTextToSize(nombre + ", RUT " + rut + ", en adelante \"el Propietario\".", contentW);
+  doc.text(propLines, margin, y);
+  y += propLines.length * 5 + 6;
+
+  doc.text("Se ha convenido el siguiente contrato de corretaje en exclusividad:", margin, y);
+  y += 10;
+
+  // --- Cláusulas ---
+  addClausula("PRIMERA", "OBJETO DEL CONTRATO",
+    "El Propietario encomienda en forma exclusiva al Corredor la intermediaci\u00F3n para la venta de la propiedad ubicada en " + ubicacion + ", en adelante \"la Propiedad\".");
+
+  addClausula("SEGUNDA", "PRECIO DE VENTA",
+    "El precio de venta de la Propiedad se fija en " + precioFmt + " (aproximadamente " + ufFmt + "), pudiendo ser modificado de com\u00FAn acuerdo entre las partes.");
+
+  addClausula("TERCERA", "COMISI\u00D3N DE CORRETAJE",
+    "La comisi\u00F3n del Corredor ser\u00E1 del " + comisionTxt + " sobre el precio final de venta. Dicha comisi\u00F3n ser\u00E1 pagada por el Propietario al momento de la firma de la escritura de compraventa o al perfeccionarse la operaci\u00F3n.");
+
+  addClausula("CUARTA", "EXCLUSIVIDAD",
+    "El presente contrato de exclusividad tendr\u00E1 una duraci\u00F3n de " + duracion + " meses contados desde la fecha de firma del presente documento. Durante este per\u00EDodo, el Propietario se compromete a no encargar la venta de la Propiedad a otros corredores ni a realizar gestiones de venta por cuenta propia.");
+
+  addClausula("QUINTA", "OBLIGACIONES DEL CORREDOR",
+    "El Corredor se compromete a: a) Publicar la Propiedad en los principales portales inmobiliarios y redes sociales; b) Coordinar y realizar visitas con potenciales compradores; c) Asesorar al Propietario durante todo el proceso de venta; d) Informar peri\u00F3dicamente sobre las gestiones realizadas.");
+
+  addClausula("SEXTA", "OBLIGACIONES DEL PROPIETARIO",
+    "El Propietario se compromete a: a) Facilitar el acceso a la Propiedad para visitas previa coordinaci\u00F3n; b) Mantener la Propiedad en condiciones adecuadas para su exhibici\u00F3n; c) Informar al Corredor de cualquier situaci\u00F3n que afecte la venta; d) No realizar gestiones de venta paralelas durante la vigencia de este contrato.");
+
+  addClausula("S\u00C9PTIMA", "T\u00C9RMINO ANTICIPADO",
+    "Cualquiera de las partes podr\u00E1 poner t\u00E9rmino anticipado al presente contrato, mediante aviso escrito con al menos 15 d\u00EDas de anticipaci\u00F3n. Si la Propiedad se vendiere dentro de los 90 d\u00EDas siguientes al t\u00E9rmino del contrato a un comprador presentado por el Corredor durante su vigencia, la comisi\u00F3n igualmente ser\u00E1 debida.");
+
+  // --- Firmas ---
+  checkPage(55);
+  y = Math.max(y + 10, 210);
+
+  const col1X = margin + 10;
+  const col2X = pw / 2 + 10;
+  const firmaLineW = 60;
+
+  // Líneas de firma
+  doc.setDrawColor(150);
+  doc.setLineWidth(0.4);
+  doc.line(col1X, y + 30, col1X + firmaLineW, y + 30);
+  doc.line(col2X, y + 30, col2X + firmaLineW, y + 30);
+
+  // Datos corredor
+  doc.setFontSize(9);
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(30);
+  const c1Center = col1X + firmaLineW / 2;
+  doc.text("Marcia Ester Medel Manriquez", c1Center, y + 36, { align: "center" });
+  doc.setFont(undefined, "normal");
+  doc.setTextColor(100);
+  doc.text("RUT: 13.488.564-5", c1Center, y + 41, { align: "center" });
+  doc.setFontSize(8);
+  doc.text("Corredor de Propiedades", c1Center, y + 46, { align: "center" });
+
+  // Datos propietario
+  const c2Center = col2X + firmaLineW / 2;
+  doc.setFontSize(9);
+  doc.setFont(undefined, "bold");
+  doc.setTextColor(30);
+  doc.text(nombre, c2Center, y + 36, { align: "center" });
+  doc.setFont(undefined, "normal");
+  doc.setTextColor(100);
+  doc.text("RUT: " + rut, c2Center, y + 41, { align: "center" });
+  doc.setFontSize(8);
+  doc.text("Propietario", c2Center, y + 46, { align: "center" });
+
+  // --- Footer en todas las páginas ---
+  const totalPages = doc.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    doc.setFontSize(7);
+    doc.setTextColor(160);
+    doc.text("Marcia Medel Propiedades \u00B7 +56 9 8291 8298 \u00B7 marciamedelpropiedades@gmail.com", pw / 2, 290, { align: "center" });
+    doc.text("P\u00E1gina " + i + " de " + totalPages, pw - margin, 290, { align: "right" });
+  }
+
+  return doc;
+}
+
+function descargarContratoPDF() {
+  const doc = generarContratoPDF();
+  if (!doc) return;
+  const nombre = document.getElementById("contratoNombre").value.trim().replace(/\s+/g, "_");
+  doc.save("Contrato_Exclusividad_" + nombre + ".pdf");
 }
 
 </script>
