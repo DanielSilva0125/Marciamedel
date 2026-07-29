@@ -119,7 +119,10 @@ function abrirDetalle(p) {
   document.getElementById("modalPrecio").innerHTML = pr.clp + (pr.uf ? ' <span style="font-size:.75em;opacity:.6">' + pr.uf + '</span>' : '');
   document.getElementById("modalTitulo").textContent = p.titulo;
   document.getElementById("modalUbicacion").textContent = p.ubicacion;
-  document.getElementById("modalDesc").textContent = p.descripcion || "";
+  const descEl = document.getElementById("modalDesc");
+  descEl.textContent = p.descripcion || "";
+  descEl.classList.remove("is-expanded");
+  document.getElementById("modalVerMas").textContent = "Ver más";
   document.getElementById("modalDorms").textContent = p.dorms + " dorm.";
   document.getElementById("modalBanos").textContent = p.banos + " baños";
   document.getElementById("modalM2").textContent = p.m2 + " m²";
@@ -135,6 +138,7 @@ function abrirDetalle(p) {
 
   actualizarFlechas();
   modal.classList.add("is-open");
+  modal.scrollTop = 0;
   document.body.style.overflow = "hidden";
 }
 
@@ -142,6 +146,13 @@ function cerrarDetalle() {
   const modal = document.getElementById("propModal");
   modal.classList.remove("is-open");
   document.body.style.overflow = "";
+}
+
+function toggleDesc() {
+  const desc = document.getElementById("modalDesc");
+  const btn = document.getElementById("modalVerMas");
+  desc.classList.toggle("is-expanded");
+  btn.textContent = desc.classList.contains("is-expanded") ? "Ver menos" : "Ver más";
 }
 
 function irAFoto(i) {
